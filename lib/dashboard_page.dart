@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'date_picker_page.dart';
 import 'departure_city_page.dart';
 import 'destination_city_page.dart';
+import 'location_data.dart';
 import 'main.dart';
 import 'trip_tickets_page.dart';
 
@@ -17,22 +18,30 @@ class _DashboardPageState extends State<DashboardPage> {
   int _selectedBottomNavIndex = 0;
 
   // Selected values for the booking form - default values matching Image 1
-  String _departureCity = 'Salatiga';
-  String _pickupPoint = 'Taman Cerdas Salatiga';
-  String _destinationCity = 'Denpasar';
-  String _dropOffPoint = 'Pulau Moyo';
+  String _departureCity = kDepartureCityPlaceholder;
+  String _pickupPoint = kPickupPlaceholder;
+  String _destinationCity = kDestinationCityPlaceholder;
+  String _dropOffPoint = kDropOffPlaceholder;
+
+  bool get _hasDepartureCity => _departureCity != kDepartureCityPlaceholder;
+  bool get _hasDestinationCity =>
+      _destinationCity != kDestinationCityPlaceholder;
+  bool get _hasPickupPoint => _pickupPoint != kPickupPlaceholder;
+  bool get _hasDropOffPoint => _dropOffPoint != kDropOffPlaceholder;
   String _departureDate = 'Kamis, 22 Oktober 2026';
   DateTime? _selectedDateTime = DateTime(2026, 10, 22);
 
   void _swapCities() {
     setState(() {
-      final tempCity = _departureCity;
-      _departureCity = _destinationCity;
-      _destinationCity = tempCity;
+      final oldDepartureCity = _hasDepartureCity ? _departureCity : null;
+      final oldDestinationCity = _hasDestinationCity ? _destinationCity : null;
+      final oldPickup = _hasPickupPoint ? _pickupPoint : null;
+      final oldDropOff = _hasDropOffPoint ? _dropOffPoint : null;
 
-      final tempPoint = _pickupPoint;
-      _pickupPoint = _dropOffPoint;
-      _dropOffPoint = tempPoint;
+      _departureCity = oldDestinationCity ?? kDepartureCityPlaceholder;
+      _destinationCity = oldDepartureCity ?? kDestinationCityPlaceholder;
+      _pickupPoint = oldDropOff ?? kPickupPlaceholder;
+      _dropOffPoint = oldPickup ?? kDropOffPlaceholder;
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -82,7 +91,33 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(milliseconds: 1500),
+      ),
+    );
+  }
+
   void _navigateToTripTickets() {
+    if (!_hasDepartureCity) {
+      _showMessage('Pilih kota keberangkatan terlebih dahulu');
+      return;
+    }
+    if (!_hasPickupPoint) {
+      _showMessage('Pilih pickup point terlebih dahulu');
+      return;
+    }
+    if (!_hasDestinationCity) {
+      _showMessage('Pilih kota tujuan terlebih dahulu');
+      return;
+    }
+    if (!_hasDropOffPoint) {
+      _showMessage('Pilih drop off point terlebih dahulu');
+      return;
+    }
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -92,6 +127,7 @@ class _DashboardPageState extends State<DashboardPage> {
           pickupPoint: _pickupPoint,
           dropOffPoint: _dropOffPoint,
           departureDate: _departureDate,
+          departureDateTime: _selectedDateTime ?? DateTime(2026, 10, 22),
         ),
       ),
     );
@@ -298,8 +334,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           ),
                           label: 'Kota Keberangkatan',
                           value: _departureCity,
-                          isPlaceholder:
-                              _departureCity == 'Pilih kota keberangkatan',
+                          isPlaceholder: !_hasDepartureCity,
                           onTap: () async {
                             final result = await Navigator.push<String>(
                               context,
@@ -310,7 +345,13 @@ class _DashboardPageState extends State<DashboardPage> {
                               ),
                             );
                             if (result != null && mounted) {
-                              setState(() => _departureCity = result);
+                              setState(() {
+                                // Ganti kota = reset pickup point
+                                if (result != _departureCity) {
+                                  _pickupPoint = kPickupPlaceholder;
+                                }
+                                _departureCity = result;
+                              });
                             }
                           },
                         ),
@@ -326,11 +367,18 @@ class _DashboardPageState extends State<DashboardPage> {
                           ),
                           label: 'Pickup Point',
                           value: _pickupPoint,
-                          isPlaceholder: _pickupPoint == 'Pilih pickup point',
+                          isPlaceholder: !_hasPickupPoint,
                           onTap: () {
+                            if (!_hasDepartureCity) {
+                              _showMessage(
+                                'Pilih kota keberangkatan terlebih dahulu',
+                              );
+                              return;
+                            }
                             _showLocationPicker(
                               title: 'Pilih Pickup Point',
-                              isPickup: true,
+                              city: _departureCity,
+                              selected: _pickupPoint,
                               onSelected: (loc) =>
                                   setState(() => _pickupPoint = loc),
                             );
@@ -389,23 +437,27 @@ class _DashboardPageState extends State<DashboardPage> {
                           ),
                           label: 'Kota Tujuan',
                           value: _destinationCity,
-                          isPlaceholder:
-                              _destinationCity == 'Pilih kota tujuan',
+                          isPlaceholder: !_hasDestinationCity,
                           onTap: () async {
                             final result = await Navigator.push<String>(
                               context,
                               MaterialPageRoute(
                                 builder: (_) => DestinationCityPage(
-                                  departureCity: _departureCity ==
-                                          'Pilih kota keberangkatan'
-                                      ? 'Salatiga'
-                                      : _departureCity,
+                                  departureCity: _hasDepartureCity
+                                      ? _departureCity
+                                      : 'Pilih Kota Keberangkatan Anda',
                                   selectedDestination: _destinationCity,
                                 ),
                               ),
                             );
                             if (result != null && mounted) {
-                              setState(() => _destinationCity = result);
+                              setState(() {
+                                // Ganti kota = reset drop off point
+                                if (result != _destinationCity) {
+                                  _dropOffPoint = kDropOffPlaceholder;
+                                }
+                                _destinationCity = result;
+                              });
                             }
                           },
                         ),
@@ -421,11 +473,16 @@ class _DashboardPageState extends State<DashboardPage> {
                           ),
                           label: 'Drop Off Point',
                           value: _dropOffPoint,
-                          isPlaceholder: _dropOffPoint == 'Pilih drop off point',
+                          isPlaceholder: !_hasDropOffPoint,
                           onTap: () {
+                            if (!_hasDestinationCity) {
+                              _showMessage('Pilih kota tujuan terlebih dahulu');
+                              return;
+                            }
                             _showLocationPicker(
                               title: 'Pilih Drop Off Point',
-                              isPickup: false,
+                              city: _destinationCity,
+                              selected: _dropOffPoint,
                               onSelected: (loc) =>
                                   setState(() => _dropOffPoint = loc),
                             );
@@ -678,65 +735,135 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
+  /// Bottom sheet pilihan titik pickup / drop off.
+  /// Daftar titik berbeda untuk setiap kota yang dipilih.
   void _showLocationPicker({
     required String title,
-    required bool isPickup,
+    required String city,
+    required String selected,
     required ValueChanged<String> onSelected,
   }) {
-    final locations = isPickup
-        ? const [
-            'Taman Cerdas Salatiga',
-            'Terminal Tingkir Salatiga',
-            'Pool Salatiga',
-            'Terminal Terboyo Semarang',
-            'Pool Solo',
-          ]
-        : const [
-            'Pulau Moyo',
-            'Terminal Mengwi Denpasar',
-            'Pool Denpasar',
-            'Bandara Ngurah Rai',
-            'Sanur Denpasar',
-          ];
+    final locations = pointsForCity(city);
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+      builder: (sheetContext) {
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetContext).size.height * 0.7,
+          ),
+          child: SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(top: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE5E7EB),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: locations.length,
-                  itemBuilder: (context, index) {
-                    final loc = locations[index];
-                    return ListTile(
-                      title: Text(loc),
-                      onTap: () {
-                        onSelected(loc);
-                        Navigator.pop(context);
-                      },
-                    );
-                  },
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: Text(
+                    'Titik tersedia di kota $city',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: Color(0xFF6B7280),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1, color: Color(0xFFF0F1F5)),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    itemCount: locations.length,
+                    separatorBuilder: (_, _) => const Divider(
+                      height: 1,
+                      indent: 20,
+                      endIndent: 20,
+                      color: Color(0xFFF0F1F5),
+                    ),
+                    itemBuilder: (context, index) {
+                      final loc = locations[index];
+                      final isSelected = loc.name == selected;
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 4,
+                        ),
+                        leading: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFFFF0F0),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.location_on_outlined,
+                            color: Color(0xFFFF383C),
+                            size: 19,
+                          ),
+                        ),
+                        title: Text(
+                          loc.name,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: isSelected
+                                ? const Color(0xFFFF383C)
+                                : const Color(0xFF111827),
+                          ),
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            loc.address,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF6B7280),
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                        trailing: isSelected
+                            ? const Icon(
+                                Icons.check_circle_rounded,
+                                color: Color(0xFFFF383C),
+                                size: 22,
+                              )
+                            : null,
+                        onTap: () {
+                          onSelected(loc.name);
+                          Navigator.pop(sheetContext);
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

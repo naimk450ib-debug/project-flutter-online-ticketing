@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'facility_page.dart';
+
 /// Halaman Tiket Perjalanan (Hasil Pencarian Tiket Bus)
 /// Mereproduksi tampilan desain UI tiket perjalanan secara persis dan pixel-perfect.
 class TripTicketsPage extends StatefulWidget {
@@ -8,6 +10,7 @@ class TripTicketsPage extends StatefulWidget {
   final String departureDate;
   final String pickupPoint;
   final String dropOffPoint;
+  final DateTime? departureDateTime;
 
   const TripTicketsPage({
     super.key,
@@ -16,6 +19,7 @@ class TripTicketsPage extends StatefulWidget {
     this.departureDate = 'Kamis, 22 Oktober 2026',
     this.pickupPoint = 'Taman Cerdas Salatiga',
     this.dropOffPoint = 'Pulau Moyo',
+    this.departureDateTime,
   });
 
   @override
@@ -23,9 +27,6 @@ class TripTicketsPage extends StatefulWidget {
 }
 
 class _TripTicketsPageState extends State<TripTicketsPage> {
-  // 0: Harga, 1: Keberangkatan, 2: Durasi
-  int _selectedSortIndex = 0;
-  bool _priceSortAscending = true;
 
   void _showFilterModal() {
     showModalBottomSheet(
@@ -122,12 +123,17 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
   }
 
   void _onSeatTersediaPressed() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Memilih kursi untuk ${widget.departureCity} ke ${widget.destinationCity}...',
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FacilityPage(
+          departureCity: widget.departureCity,
+          destinationCity: widget.destinationCity,
+          pickupPoint: widget.pickupPoint,
+          dropOffPoint: widget.dropOffPoint,
+          departureDate: widget.departureDate,
+          departureDateTime: widget.departureDateTime ?? DateTime(2026, 10, 22),
         ),
-        duration: const Duration(milliseconds: 1500),
       ),
     );
   }
@@ -298,58 +304,6 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
 
                         const SizedBox(height: 22),
 
-                        // Section: "Urutkan berdasarkan"
-                        const Text(
-                          'Urutkan berdasarkan',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF6B7280),
-                          ),
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        // Sort Buttons Row: [Harga ^] [Keberangkatan] [Durasi]
-                        Row(
-                          children: [
-                            // 1. Harga
-                            Expanded(
-                              child: _buildSortButton(
-                                index: 0,
-                                title: _selectedSortIndex == 0
-                                    ? (_priceSortAscending ? 'Harga ↑' : 'Harga ↓')
-                                    : 'Harga',
-                                isActive: _selectedSortIndex == 0,
-                                isPrice: true,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-
-                            // 2. Keberangkatan
-                            Expanded(
-                              flex: 1,
-                              child: _buildSortButton(
-                                index: 1,
-                                title: 'Keberangkatan',
-                                isActive: _selectedSortIndex == 1,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-
-                            // 3. Durasi
-                            Expanded(
-                              child: _buildSortButton(
-                                index: 2,
-                                title: 'Durasi',
-                                isActive: _selectedSortIndex == 2,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 24),
-
                         // Section Title: "Perjalanan tersedia"
                         const Text(
                           'Perjalanan tersedia',
@@ -467,48 +421,6 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
     );
   }
 
-  Widget _buildSortButton({
-    required int index,
-    required String title,
-    required bool isActive,
-    bool isPrice = false,
-  }) {
-    return InkWell(
-      onTap: () {
-        setState(() {
-          if (index == 0 && _selectedSortIndex == 0) {
-            _priceSortAscending = !_priceSortAscending;
-          } else {
-            _selectedSortIndex = index;
-          }
-        });
-      },
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        height: 38,
-        decoration: BoxDecoration(
-          color: isActive ? const Color(0xFFFFF7F7) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isActive ? const Color(0xFFFF383C) : const Color(0xFFE5E7EB),
-            width: isActive ? 1.2 : 1.0,
-          ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          title,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-            color: isActive ? const Color(0xFFFF383C) : const Color(0xFF4B5563),
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-    );
-  }
-
   Widget _buildTripCard() {
     return Container(
       width: double.infinity,
@@ -562,8 +474,8 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
           const SizedBox(height: 8),
 
           // Subtitle: Route Details
-          const Text(
-            'SEMARANG–SALATIGA–DENPASAR I',
+          Text(
+            '${widget.departureCity.toUpperCase()} - ${widget.destinationCity.toUpperCase()}',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
