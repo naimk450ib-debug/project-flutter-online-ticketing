@@ -396,7 +396,8 @@ class _DashboardPageState extends State<DashboardPage> {
                               context,
                               MaterialPageRoute(
                                 builder: (_) => DestinationCityPage(
-                                  departureCity: _departureCity ==
+                                  departureCity:
+                                      _departureCity ==
                                           'Pilih kota keberangkatan'
                                       ? 'Salatiga'
                                       : _departureCity,
@@ -421,7 +422,8 @@ class _DashboardPageState extends State<DashboardPage> {
                           ),
                           label: 'Drop Off Point',
                           value: _dropOffPoint,
-                          isPlaceholder: _dropOffPoint == 'Pilih drop off point',
+                          isPlaceholder:
+                              _dropOffPoint == 'Pilih drop off point',
                           onTap: () {
                             _showLocationPicker(
                               title: 'Pilih Drop Off Point',
@@ -685,18 +687,18 @@ class _DashboardPageState extends State<DashboardPage> {
   }) {
     final locations = isPickup
         ? const [
-            'Taman Cerdas Salatiga',
+            'Terminal Terboyo Semarang',
             'Terminal Tingkir Salatiga',
             'Pool Salatiga',
-            'Terminal Terboyo Semarang',
-            'Pool Solo',
+            'Terminal Tirtonadi Solo',
+            'Terminal Giwangan Yogyakarta',
           ]
         : const [
-            'Pulau Moyo',
-            'Terminal Mengwi Denpasar',
-            'Pool Denpasar',
-            'Bandara Ngurah Rai',
-            'Sanur Denpasar',
+            'Terminal Purabaya Surabaya',
+            'Terminal Pulogebang',
+            'Terminal Pasar Rebo',
+            'Terminal Purabaya',
+            'Terminal Arjosari Malang',
           ];
     showModalBottomSheet(
       context: context,

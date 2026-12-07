@@ -12,10 +12,10 @@ class TripTicketsPage extends StatefulWidget {
   const TripTicketsPage({
     super.key,
     this.departureCity = 'Salatiga',
-    this.destinationCity = 'Denpasar',
-    this.departureDate = 'Kamis, 22 Oktober 2026',
-    this.pickupPoint = 'Taman Cerdas Salatiga',
-    this.dropOffPoint = 'Pulau Moyo',
+    this.destinationCity = 'Jakarta',
+    this.departureDate = 'Senin, 30 November 2026',
+    this.pickupPoint = 'Pool Salatiga',
+    this.dropOffPoint = 'Terminal Pulogebang',
   });
 
   @override
@@ -37,7 +37,10 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
       builder: (context) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 20.0,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +57,10 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Color(0xFF6B7280)),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: Color(0xFF6B7280),
+                      ),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -318,7 +324,9 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
                               child: _buildSortButton(
                                 index: 0,
                                 title: _selectedSortIndex == 0
-                                    ? (_priceSortAscending ? 'Harga ↑' : 'Harga ↓')
+                                    ? (_priceSortAscending
+                                          ? 'Harga ↑'
+                                          : 'Harga ↓')
                                     : 'Harga',
                                 isActive: _selectedSortIndex == 0,
                                 isPrice: true,
@@ -399,7 +407,9 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
                           onTap: () {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('Menghubungi Customer Support...'),
+                                content: Text(
+                                  'Menghubungi Customer Support...',
+                                ),
                                 duration: Duration(milliseconds: 1500),
                               ),
                             );
@@ -635,7 +645,9 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4.0,
+                            ),
                             child: Container(
                               width: 16,
                               height: 16,
@@ -650,14 +662,20 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
                                 children: [
                                   Container(
                                     height: 5,
-                                    margin: const EdgeInsets.fromLTRB(1, 1, 1, 2),
+                                    margin: const EdgeInsets.fromLTRB(
+                                      1,
+                                      1,
+                                      1,
+                                      2,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: const Color(0x33FF383C),
                                       borderRadius: BorderRadius.circular(1),
                                     ),
                                   ),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceAround,
                                     children: [
                                       Container(
                                         width: 2.5,
@@ -741,11 +759,7 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
           const SizedBox(height: 16),
 
           // Divider Line
-          const Divider(
-            color: Color(0xFFF0F1F5),
-            thickness: 1,
-            height: 1,
-          ),
+          const Divider(color: Color(0xFFF0F1F5), thickness: 1, height: 1),
 
           const SizedBox(height: 16),
 
