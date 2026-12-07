@@ -15,8 +15,8 @@ class DestinationCityPage extends StatefulWidget {
 
   const DestinationCityPage({
     super.key,
-    this.departureCity = 'Salatiga',
-    this.selectedDestination = 'Denpasar',
+    this.departureCity = 'Pilih Kota Keberangkatan Anda',
+    this.selectedDestination = 'Pilih Kota Tujuan Anda',
   });
 
   @override
@@ -51,15 +51,17 @@ class _DestinationCityPageState extends State<DestinationCityPage> {
     super.initState();
     _currentDepartureCity =
         widget.departureCity.isNotEmpty &&
+            widget.departureCity != 'Pilih Kota Keberangkatan Anda' &&
             widget.departureCity != 'Pilih kota keberangkatan'
         ? widget.departureCity
-        : 'Salatiga';
+        : 'Pilih Kota Keberangkatan Anda';
 
     _currentSelected =
         widget.selectedDestination.isNotEmpty &&
+            widget.selectedDestination != 'Pilih Kota Tujuan Anda' &&
             widget.selectedDestination != 'Pilih kota tujuan'
         ? widget.selectedDestination
-        : 'Denpasar';
+        : 'Pilih Kota Tujuan Anda';
 
     _filteredCities = List.from(_allCities);
     _searchController.addListener(_onSearchChanged);

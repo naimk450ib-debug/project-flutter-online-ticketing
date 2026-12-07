@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'dashboard_page.dart';
+import 'user_session.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,7 +38,7 @@ class MyApp extends StatelessWidget {
           'sans-serif',
         ],
       ),
-      home: const DashboardPage(),
+      home: const LoginPage(),
     );
   }
 }
@@ -56,6 +57,17 @@ class _LoginPageState extends State<LoginPage> {
   void dispose() {
     _emailController.dispose();
     super.dispose();
+  }
+
+  /// Masuk ke dashboard dan hapus seluruh riwayat halaman sebelumnya.
+  void _goToDashboard(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 1)),
+    );
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const DashboardPage()),
+      (route) => false,
+    );
   }
 
   @override
@@ -268,19 +280,12 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           child: ElevatedButton(
                             onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Login berhasil sebagai: ${_emailController.text.isNotEmpty ? _emailController.text : "user@domain.com"}',
-                                  ),
-                                  duration: const Duration(seconds: 1),
-                                ),
-                              );
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const DashboardPage(),
-                                ),
+                              final email = _emailController.text.isNotEmpty
+                                  ? _emailController.text
+                                  : 'user@domain.com';
+                              UserSession.loginWithEmail(email);
+                              _goToDashboard(
+                                'Login berhasil sebagai: ${UserSession.userName}',
                               );
                             },
                             style: ElevatedButton.styleFrom(
@@ -339,11 +344,8 @@ class _LoginPageState extends State<LoginPage> {
                         // Social Button 1: Google
                         _SocialButton(
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Lanjutkan dengan Google'),
-                              ),
-                            );
+                            UserSession.loginWithProvider(LoginMethod.google);
+                            _goToDashboard('Berhasil masuk dengan Google');
                           },
                           icon: const GoogleLogo(size: 20),
                           label: 'Lanjutkan dengan Google',
@@ -354,11 +356,8 @@ class _LoginPageState extends State<LoginPage> {
                         // Social Button 2: Apple
                         _SocialButton(
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Lanjutkan dengan Apple'),
-                              ),
-                            );
+                            UserSession.loginWithProvider(LoginMethod.apple);
+                            _goToDashboard('Berhasil masuk dengan Apple');
                           },
                           icon: const Icon(
                             Icons.apple,
@@ -373,11 +372,8 @@ class _LoginPageState extends State<LoginPage> {
                         // Social Button 3: Nomor HP
                         _SocialButton(
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Lanjutkan dengan Nomor HP'),
-                              ),
-                            );
+                            UserSession.loginWithProvider(LoginMethod.phone);
+                            _goToDashboard('Berhasil masuk dengan Nomor HP');
                           },
                           icon: Container(
                             width: 24,

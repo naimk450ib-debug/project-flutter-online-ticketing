@@ -181,7 +181,7 @@ class _DatePickerPageState extends State<DatePickerPage> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Perjalanan nyaman bersama Mtrans',
+                      'Perjalanan nyaman bersama FN Online Ticketing',
                       style: TextStyle(
                         fontSize: 14,
                         color: Color(0xFF6B7280),
