@@ -16,7 +16,7 @@ void main() {
 
     // Verify Dashboard Headlines
     expect(find.text('Mau ke mana hari ini?'), findsOneWidget);
-    expect(find.text('Perjalanan nyaman bersama Mtrans.'), findsOneWidget);
+    expect(find.textContaining('Perjalanan nyaman bersama FN Online Ticketing'), findsOneWidget);
 
     // Verify Bus ticket booking card
     expect(find.text('Pesan tiket bus'), findsOneWidget);
@@ -179,7 +179,7 @@ void main() {
     expect(find.text('FN Online Ticketing'), findsOneWidget);
     expect(find.text('Profil'), findsOneWidget);
     expect(find.text('Mau ke mana hari ini?'), findsOneWidget);
-    expect(find.text('Perjalanan nyaman bersama Mtrans'), findsOneWidget);
+    expect(find.textContaining('Perjalanan nyaman bersama FN Online Ticketing'), findsOneWidget);
 
     // Verify Modal Card Header
     expect(find.text('Pilih Tanggal'), findsNWidgets(2)); // Header title and button

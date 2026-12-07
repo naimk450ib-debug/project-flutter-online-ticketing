@@ -38,7 +38,7 @@ class MyApp extends StatelessWidget {
           'sans-serif',
         ],
       ),
-      home: const LoginPage(),
+      home: const DashboardPage(),
     );
   }
 }

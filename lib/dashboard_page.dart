@@ -18,10 +18,10 @@ class _DashboardPageState extends State<DashboardPage> {
   int _selectedBottomNavIndex = 0;
 
   // Selected values for the booking form - default values matching Image 1
-  String _departureCity = kDepartureCityPlaceholder;
-  String _pickupPoint = kPickupPlaceholder;
-  String _destinationCity = kDestinationCityPlaceholder;
-  String _dropOffPoint = kDropOffPlaceholder;
+  String _departureCity = 'Salatiga';
+  String _pickupPoint = 'Taman Cerdas Salatiga';
+  String _destinationCity = 'Denpasar';
+  String _dropOffPoint = 'Pulau Moyo';
 
   bool get _hasDepartureCity => _departureCity != kDepartureCityPlaceholder;
   bool get _hasDestinationCity =>
@@ -379,6 +379,7 @@ class _DashboardPageState extends State<DashboardPage> {
                               title: 'Pilih Pickup Point',
                               city: _departureCity,
                               selected: _pickupPoint,
+                              isPickup: true,
                               onSelected: (loc) =>
                                   setState(() => _pickupPoint = loc),
                             );
@@ -486,6 +487,7 @@ class _DashboardPageState extends State<DashboardPage> {
                               title: 'Pilih Drop Off Point',
                               city: _destinationCity,
                               selected: _dropOffPoint,
+                              isPickup: false,
                               onSelected: (loc) =>
                                   setState(() => _dropOffPoint = loc),
                             );
@@ -744,23 +746,10 @@ class _DashboardPageState extends State<DashboardPage> {
     required String title,
     required String city,
     required String selected,
+    required bool isPickup,
     required ValueChanged<String> onSelected,
   }) {
-    final locations = isPickup
-        ? const [
-            'Taman Cerdas Salatiga',
-            'Terminal Tingkir Salatiga',
-            'Pool Salatiga',
-            'Terminal Terboyo Semarang',
-            'Pool Solo',
-          ]
-        : const [
-            'Pulau Moyo',
-            'Terminal Mengwi Denpasar',
-            'Pool Denpasar',
-            'Bandara Ngurah Rai',
-            'Sanur Denpasar',
-          ];
+    final locations = kCityPoints[city] ?? const <LocationPoint>[];
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,

@@ -19,6 +19,7 @@ class TripTicketsPage extends StatefulWidget {
     this.departureDate = 'Kamis, 22 Oktober 2026',
     this.pickupPoint = 'Taman Cerdas Salatiga',
     this.dropOffPoint = 'Pulau Moyo',
+    this.departureDateTime,
   });
 
   @override
@@ -26,6 +27,9 @@ class TripTicketsPage extends StatefulWidget {
 }
 
 class _TripTicketsPageState extends State<TripTicketsPage> {
+  int _selectedSortIndex = 0;
+  bool _priceSortAscending = true;
+
   void _showFilterModal() {
     showModalBottomSheet(
       context: context,
@@ -137,6 +141,49 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
           dropOffPoint: widget.dropOffPoint,
           departureDate: widget.departureDate,
           departureDateTime: widget.departureDateTime ?? DateTime(2026, 10, 22),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSortButton({
+    required int index,
+    required String title,
+    required bool isActive,
+    bool isPrice = false,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () {
+        setState(() {
+          if (index == 0 && isActive) {
+            _priceSortAscending = !_priceSortAscending;
+          } else {
+            _selectedSortIndex = index;
+          }
+        });
+      },
+      child: Container(
+        height: 38,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isActive ? const Color(0xFFFFECEF) : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isActive
+                ? const Color(0xFFFF383C)
+                : const Color(0xFFE5E7EB),
+          ),
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: isActive
+                ? const Color(0xFFFF383C)
+                : const Color(0xFF6B7280),
+          ),
         ),
       ),
     );
@@ -535,7 +582,7 @@ class _TripTicketsPageState extends State<TripTicketsPage> {
 
           // Subtitle: Route Details
           Text(
-            '${widget.departureCity.toUpperCase()} - ${widget.destinationCity.toUpperCase()}',
+            'SEMARANG–${widget.departureCity.toUpperCase()}–${widget.destinationCity.toUpperCase()} I',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
